@@ -103,3 +103,13 @@ def test_ruled_pdf():
             for x,v in zip([45,125,295],cells):page.insert_text((x,y),v)
         d=extract(pdf.tobytes(),".pdf","statement","PDF1")
     assert d["rows"][0]["label"]=="salary" and "ruled table" in d["method"]
+def test_body_limit(client):
+    assert client.post("/api/cases",content=b"x"*4100001).status_code==413
+def test_add_missing_document(client):
+    key="LD-108";statement=uploads(key)["statement"]
+    data=dict(key=key,amount=200000,rate=12,months=24)
+    st=client.post("/api/cases",data=data,files={"statement":("ledger.txt",statement.read_bytes())}).json()
+    assert st["result"]["outcome"]=="Refer"
+    slip=b"Payslip | LD-108\nPeriod | 2026-11\nNet pay | 56000"
+    r=client.post("/api/cases/LD-108/document",data=dict(role="slip",actor="Officer",reason="Received missing slip",revision=1),files={"source":("slip.txt",slip)})
+    assert r.json()["result"]["outcome"]=="Approve"

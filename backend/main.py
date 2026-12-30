@@ -34,6 +34,7 @@ def get(s,key):
     return row
 def event(s,key,state,kind,reason,actor):
     payload=dict(at=datetime.now(timezone.utc).isoformat(),action=kind,actor=actor,reason=reason,revision=state["revision"],policy=state["result"]["version"],recommendation=state["result"]["outcome"],decision=state["decision"])
+    payload["findings"]=[{k:r[k] for k in ("id","status","observed","threshold")} for r in state["result"]["rules"]]
     s.add(Event(case_id=key,data=payload))
     logging.getLogger("uvicorn.error").info(json.dumps({k:payload[k] for k in ("action","revision","policy","recommendation")}))
 def ingest(s,key,role,raw,ext):
@@ -62,6 +63,8 @@ async def startup(app):
                     create(s,folder.name,Terms(amount=200000,rate=12,months=24),{p.stem:(p.read_bytes(),p.suffix) for p in folder.iterdir()})
     yield
 app=FastAPI(title="Ledgerline loan desk",lifespan=startup)
+from .limits import RequestLimit
+app.add_middleware(RequestLimit)
 @app.get("/api/cases")
 def queue(s:Session=Depends(session)):
     return [dict(id=c.id,revision=c.revision,outcome=c.state["result"]["outcome"],status="Signed off" if c.state["decision"] else "Needs investigation" if c.state["result"]["outcome"]=="Refer" else "Awaiting officer") for c in s.scalars(select(Case).order_by(Case.id))]
@@ -125,9 +128,26 @@ def correct(key:str,body:Correction,s:Session=Depends(session)):
         if not item: raise HTTPException(422,"Select an existing extracted field")
         if body.field in ("income","opening","closing") and not re.fullmatch(AMOUNT,body.value): raise HTTPException(422,"Invalid amount")
         old=item["value"];item["value"]=body.value;ev=item["evidence"]
+    if "semantic mapping" in ev["verification"]:
+        issue=f"Review model field mapping on page {ev['page']} line {ev['line']}"
+        doc["issues"]=[msg for msg in doc["issues"] if msg!=issue]
     ev["verification"]="officer corrected"
     state["result"]=assess(key,state["docs"],Terms(**state["terms"]));state["decision"]=None
     return save(s,state,body,"Corrected and reassessed",f"{body.role} {body.field} (p{ev['page']} line {ev['line']}): {old} -> {body.value}. {body.reason}")
+@app.post("/api/cases/{key}/document")
+def replace_document(key:str,role:Literal["slip","statement"]=Form(...),source:UploadFile=File(...),
+                     actor:str=Form(...),reason:str=Form(...),revision:int=Form(...),s:Session=Depends(session)):
+    try: change=Mutation(revision=revision,actor=actor,reason=reason)
+    except ValueError: raise HTTPException(422,"Reviewer, revision and justification required")
+    from copy import deepcopy
+    state=deepcopy(get(s,key).state)
+    old=state["docs"].get(role,{}).get("id","missing")
+    raw,ext=read_upload(source)
+    new=ingest(s,key,role,raw,ext)
+    state["docs"][role]=new
+    state["decision"]=None
+    state["result"]=assess(key,state["docs"],Terms(**state["terms"]))
+    return save(s,state,change,"Source updated",f"{role}: {old} -> {new['id']}. {reason}")
 @app.get("/api/cases/{key}/note")
 def export(key:str,s:Session=Depends(session)):
     st=get(s,key).state
