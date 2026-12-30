@@ -1,0 +1,6 @@
+Statement | LD-102
+Period | 2026-11
+Opening balance | 9000
+Day | Narration | Signed INR
+2 | Payroll credit | 22000
+3 | Card purchase | -9200

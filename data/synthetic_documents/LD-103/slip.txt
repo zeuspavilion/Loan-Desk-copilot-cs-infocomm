@@ -1,0 +1,4 @@
+Payslip | LD-103
+Period | 2026-11
+Employer | Demo Works 3
+Net pay | 45000

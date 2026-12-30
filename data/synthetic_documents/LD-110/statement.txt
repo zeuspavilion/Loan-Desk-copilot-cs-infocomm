@@ -1,0 +1,8 @@
+Statement | LD-110
+Period | 2026-11
+Opening balance | 18000
+Day | Narration | Signed INR
+2 | Payroll credit | 61000
+3 | Card purchase | -9200
+3 | Loan instalment | -4000
+17 | XQF 309 | -2700

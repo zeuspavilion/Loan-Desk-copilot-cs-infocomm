@@ -1,0 +1,4 @@
+Payslip | LD-106
+Period | 2026-11
+Employer | Demo Works 6
+Net pay | 62000

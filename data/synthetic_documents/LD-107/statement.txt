@@ -1,0 +1,7 @@
+Statement | LD-107
+Period | 2026-11
+Opening balance | 200
+Day | Narration | Signed INR
+28 | Payroll credit | 40000
+29 | Card purchase | -37400
+29 | Loan instalment | -2500

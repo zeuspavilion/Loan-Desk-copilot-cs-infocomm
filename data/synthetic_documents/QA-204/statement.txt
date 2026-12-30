@@ -1,0 +1,8 @@
+Statement | QA-204
+Period | 2026-11
+Opening balance | 12700
+Closing balance | 51900
+Day | Narration | Signed INR
+2 | Employer payroll | 48000
+4 | Housing EMI | -4000
+11 | Grocery purchase | -4800

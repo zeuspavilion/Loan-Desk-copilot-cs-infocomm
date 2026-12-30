@@ -1,0 +1,4 @@
+Payslip | LD-105
+Period | 2026-11
+Employer | Demo Works 5
+Net pay | 55000

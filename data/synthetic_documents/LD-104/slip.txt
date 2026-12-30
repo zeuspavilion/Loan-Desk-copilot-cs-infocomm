@@ -1,0 +1,4 @@
+Payslip | LD-104
+Period | 2026-11
+Employer | Demo Works 4
+Net pay | 52000

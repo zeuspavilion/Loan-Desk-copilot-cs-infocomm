@@ -1,0 +1,4 @@
+Payslip | LD-107
+Period | 2026-11
+Employer | Demo Works 7
+Net pay | 40000

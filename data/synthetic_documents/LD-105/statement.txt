@@ -1,0 +1,9 @@
+Statement | LD-105
+Period | 2026-11
+Opening balance | 17000
+Day | Narration | Signed INR
+2 | Payroll credit | 55000
+3 | Card purchase | -9200
+3 | Loan instalment | -3500
+12 | Mandate returned | 0
+13 | Mandate returned | 0
