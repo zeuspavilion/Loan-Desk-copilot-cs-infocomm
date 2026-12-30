@@ -1,0 +1,7 @@
+[
+ {"id":"AUD-1","pay":"Amount transferred to employee this month (INR): 51370","value":"51370","txn":"Scheduled deduction for scooter financing","amount":"-3700","label":"emi","expected":"Refer"},
+ {"id":"AUD-2","pay":"Paysheet summary / disposable earnings after deductions = INR 46210","value":"46210","txn":"Neighbourhood supermarket checkout","amount":"-1200","label":"other","expected":"Refer"},
+ {"id":"AUD-3","pay":"Employer gross pay only: 75000","value":null,"txn":"ACH ZX17","amount":"-2200","label":"unknown","expected":"Refer"},
+ {"id":"AUD-4","pay":"Net pay | 51000","value":"51000","txn":"Loan instalment","amount":"-30000","label":"emi","expected":"Reject"},
+ {"id":"AUD-5","pay":"Net pay | 52000","value":"52000","txn":"Card purchase","amount":"-2500","label":"other","expected":"Approve"}
+]
