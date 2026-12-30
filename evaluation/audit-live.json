@@ -1,0 +1,86 @@
+{
+  "model": "qwen2.5:1.5b",
+  "records": [
+    {
+      "id": "AUD-1",
+      "income": null,
+      "label": "emi",
+      "draft": "Refer",
+      "modes": [
+        "live model",
+        "deterministic, live model"
+      ],
+      "ms": 2098.95,
+      "field_correct": false,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "AUD-2",
+      "income": null,
+      "label": "other",
+      "draft": "Refer",
+      "modes": [
+        "live model",
+        "deterministic, live model"
+      ],
+      "ms": 1802.62,
+      "field_correct": false,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "AUD-3",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "live model",
+        "deterministic, live model"
+      ],
+      "ms": 1348.22,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "AUD-4",
+      "income": "51000",
+      "label": "emi",
+      "draft": "Reject",
+      "modes": [
+        "deterministic",
+        "deterministic"
+      ],
+      "ms": 0.56,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": true,
+      "tx_citation": true
+    },
+    {
+      "id": "AUD-5",
+      "income": "52000",
+      "label": "other",
+      "draft": "Approve",
+      "modes": [
+        "deterministic",
+        "deterministic"
+      ],
+      "ms": 0.52,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": true,
+      "tx_citation": true
+    }
+  ],
+  "median_ms": 1348.22
+}

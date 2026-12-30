@@ -1,0 +1,86 @@
+{
+  "model": null,
+  "records": [
+    {
+      "id": "VAL-1",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "offline",
+        "deterministic, offline"
+      ],
+      "ms": 6.44,
+      "field_correct": false,
+      "class_correct": false,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "VAL-2",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "offline",
+        "deterministic, offline"
+      ],
+      "ms": 2.94,
+      "field_correct": false,
+      "class_correct": false,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "VAL-3",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "offline",
+        "deterministic, offline"
+      ],
+      "ms": 0.72,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "VAL-4",
+      "income": "57000",
+      "label": "emi",
+      "draft": "Reject",
+      "modes": [
+        "deterministic",
+        "deterministic"
+      ],
+      "ms": 0.62,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": true,
+      "tx_citation": true
+    },
+    {
+      "id": "VAL-5",
+      "income": "43400",
+      "label": "other",
+      "draft": "Approve",
+      "modes": [
+        "deterministic",
+        "deterministic"
+      ],
+      "ms": 0.57,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": true,
+      "tx_citation": true
+    }
+  ],
+  "median_ms": 0.72
+}

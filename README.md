@@ -34,7 +34,24 @@ See the sample files for the supported layout. Inputs represent a complete **sin
 
 The offline path uses deterministic label aliases. Optional live mode accepts an OpenAI-compatible chat-completions endpoint. Copy .env.example to .env for Compose, set LLM_BASE_URL including the API prefix, LLM_MODEL, and an optional LLM_API_KEY, then restart. For direct Python startup set these environment variables in the shell. Only configure an endpoint permitted to receive the synthetic documents. Inside Docker, localhost refers to the container. Use a reachable endpoint address. No remote key is needed for the demo.
 
-The backend sends per-page lines as untrusted input. A strict schema restricts model output, quote and line checks reject unsupported values, and proposed semantic mappings require officer review. The structured model can map scalar fields and suggest classifications on parsed rows. Unknown table shapes still require a replacement source. No live provider was used for the published scores.
+The backend sends per-page lines as untrusted input. A strict schema restricts model output, quote and line checks reject unsupported values, and proposed semantic mappings require officer review. The structured model can map scalar fields and suggest classifications on parsed rows. Unknown table shapes still require a replacement source. The final audit exercised Qwen2.5 1.5B through a real local Ollama endpoint.
+
+## Reproduce the live AI path on Windows
+
+The verified launcher is **start.cmd**. Keep its terminal open while using the site. A refused connection means there is no listener at that address; check the launcher output for dependency or port errors. The default database is runtime/loan.db. Relaunching preserves applications and event history.
+
+For free local AI, start Ollama and run `ollama pull qwen2.5:1.5b` once. With Ollama serving on its usual port 11434, run these commands in PowerShell from the project folder:
+
+    $env:LLM_BASE_URL = 'http://127.0.0.1:11434/v1'
+    $env:LLM_MODEL = 'qwen2.5:1.5b'
+    $env:LLM_RESPONSE_FORMAT = 'schema'
+    .\start.cmd
+
+The audit used a dedicated Ollama process on port 11439. Substitute that port if using this machine's running audit endpoint. For OCR, set TESSDATA_PREFIX before launch. The Windows tests used English traineddata and Python 3.11. A first model download is about 1 GB. No key is required. To use offline mode in a fresh shell, leave LLM_BASE_URL unset. The packaged default is offline.
+
+To see genuine inference, create application **FIN-1** and upload the two text files in data/synthetic_documents/FIN-1. Inspect the payslip amount and transaction label in Sources, alongside the processing mode. In the recorded live run both proposals matched their evidence, the initial outcome was Refer, and officer confirmation of both values produced Approve. Unchanged seeded records retain their historical processing mode.
+
+Across the final five frozen cases, live processing matched 5/5 net-pay targets and 5/5 transaction labels, versus 3/5 for each offline. On two earlier batches the final model still missed four unfamiliar take-home descriptions. See EVALUATION.md for denominators, costs, and failure analysis.
 
 ## Development
 

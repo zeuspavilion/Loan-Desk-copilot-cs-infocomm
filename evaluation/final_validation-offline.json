@@ -1,0 +1,86 @@
+{
+  "model": null,
+  "records": [
+    {
+      "id": "FIN-1",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "offline",
+        "deterministic, offline"
+      ],
+      "ms": 2.74,
+      "field_correct": false,
+      "class_correct": false,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "FIN-2",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "offline",
+        "deterministic, offline"
+      ],
+      "ms": 0.61,
+      "field_correct": false,
+      "class_correct": false,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "FIN-3",
+      "income": null,
+      "label": "unknown",
+      "draft": "Refer",
+      "modes": [
+        "offline",
+        "deterministic, offline"
+      ],
+      "ms": 0.69,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": null,
+      "tx_citation": true
+    },
+    {
+      "id": "FIN-4",
+      "income": "48200",
+      "label": "emi",
+      "draft": "Reject",
+      "modes": [
+        "deterministic",
+        "deterministic"
+      ],
+      "ms": 0.79,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": true,
+      "tx_citation": true
+    },
+    {
+      "id": "FIN-5",
+      "income": "58100",
+      "label": "other",
+      "draft": "Approve",
+      "modes": [
+        "deterministic",
+        "deterministic"
+      ],
+      "ms": 0.53,
+      "field_correct": true,
+      "class_correct": true,
+      "decision_correct": true,
+      "income_citation": true,
+      "tx_citation": true
+    }
+  ],
+  "median_ms": 0.69
+}

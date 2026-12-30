@@ -1,0 +1,3 @@
+Payslip | FIN-1
+Period | 2026-10
+Amounts in INR / 67439 remitted to staff after statutory deductions

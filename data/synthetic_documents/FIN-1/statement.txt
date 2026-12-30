@@ -1,0 +1,6 @@
+Statement | FIN-1
+Period | 2026-10
+Opening balance | 16000
+Day | Narration | Signed INR
+2 | Payroll credit | 67439
+9 | Installment debited for education borrowing | -4500
