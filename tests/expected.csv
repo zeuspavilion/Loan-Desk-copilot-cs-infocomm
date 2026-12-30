@@ -1,0 +1,11 @@
+Case ID,Expected,Reason
+LD-101,Approve,Stable salary and affordable request
+LD-102,Reject,Take-home below floor
+LD-103,Reject,Existing and proposed instalments exceed limit
+LD-104,Refer,One returned payment
+LD-105,Reject,Two returned payments
+LD-106,Refer,Salary credit disagrees with slip
+LD-107,Refer,Average daily balance below buffer
+LD-108,Refer,Missing salary slip
+LD-109,Approve,Employer reimbursement excluded from income
+LD-110,Refer,Unrecognised debit narration
