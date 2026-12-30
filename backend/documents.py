@@ -1,6 +1,5 @@
 """Document boundaries and evidence-preserving extraction."""
-import os, re, logging
-from decimal import Decimal
+import os, re
 from typing import Literal
 import httpx, pymupdf
 from pydantic import BaseModel, ConfigDict, Field
@@ -67,6 +66,37 @@ class Interpretations(BaseModel):
     model_config=ConfigDict(extra="forbid",strict=True)
     items:list[Interpretation]=Field(max_length=200)
 
+class Evidence(BaseModel):
+    model_config=ConfigDict(extra="forbid",strict=True)
+    doc:str
+    page:int=Field(ge=1)
+    line:int=Field(ge=1)
+    quote:str
+    verification:str
+
+class Fact(BaseModel):
+    model_config=ConfigDict(extra="forbid",strict=True)
+    value:str
+    evidence:Evidence
+
+class Transaction(BaseModel):
+    model_config=ConfigDict(extra="forbid",strict=True)
+    day:int
+    description:str
+    amount:str=Field(pattern=r"^-?\d{1,12}(?:\.\d{1,2})?$")
+    label:Literal["salary","emi","bounce","other","unknown"]
+    evidence:Evidence
+
+class Extraction(BaseModel):
+    model_config=ConfigDict(extra="forbid",strict=True)
+    fields:dict[Literal["identity","period","income","opening","closing"],Fact]
+    rows:list[Transaction]
+    issues:list[str]
+    pages:list[str]
+    method:str
+    mode:str
+    evidence:list[Evidence]
+
 def interpret(lines):
     url=os.getenv("LLM_BASE_URL")
     if not url: return [],"offline"
@@ -127,4 +157,5 @@ def extract(raw,ext,role,docid):
                 label=hint[0].label
                 ev["verification"]="model proposal; officer verification required"
             rows.append(dict(day=int(parts[0]),description=parts[1],amount=parts[2],label=label,evidence=ev))
-    return dict(fields=fields,rows=rows,issues=issues,pages=pages,method=method,mode=", ".join(sorted(set(modes))),evidence=evidence)
+    return Extraction(fields=fields,rows=rows,issues=issues,pages=pages,method=method,
+                      mode=", ".join(sorted(set(modes))),evidence=evidence).model_dump()
