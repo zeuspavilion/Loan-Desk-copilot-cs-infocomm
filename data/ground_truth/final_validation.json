@@ -1,0 +1,7 @@
+[
+ {"id":"FIN-1","pay":"Amounts in INR / 67439 remitted to staff after statutory deductions","value":"67439","txn":"Installment debited for education borrowing","amount":"-4500","label":"emi","expected":"Refer"},
+ {"id":"FIN-2","pay":"Employee disbursement advice\nINR 49328 paid out after tax and benefits","value":"49328","pay_line":4,"txn":"Purchase at a neighbourhood bookstore","amount":"-1240","label":"other","expected":"Refer"},
+ {"id":"FIN-3","pay":"Income before deductions INR 68100","value":null,"txn":"TRN A7F1","amount":"-880","label":"unknown","expected":"Refer"},
+ {"id":"FIN-4","pay":"Net pay | 48200","value":"48200","txn":"Housing EMI","amount":"-27000","label":"emi","expected":"Reject"},
+ {"id":"FIN-5","pay":"Net pay | 58100","value":"58100","txn":"Grocery purchase","amount":"-1880","label":"other","expected":"Approve"}
+]
