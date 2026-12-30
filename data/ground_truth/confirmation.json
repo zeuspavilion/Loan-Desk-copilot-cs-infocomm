@@ -1,0 +1,7 @@
+[
+ {"id":"VAL-1","pay":"Employee payment after all withholdings = INR 46789","value":"46789","txn":"Monthly repayment towards motorcycle financing","amount":"-3900","label":"emi","expected":"Refer"},
+ {"id":"VAL-2","pay":"Bank transfer to employee after payroll deductions INR 42765","value":"42765","txn":"Payment for pharmacy items","amount":"-1060","label":"other","expected":"Refer"},
+ {"id":"VAL-3","pay":"Taxable earnings before deductions: INR 61000","value":null,"txn":"RBX 714","amount":"-980","label":"unknown","expected":"Refer"},
+ {"id":"VAL-4","pay":"Net pay | 57000","value":"57000","txn":"Loan instalment","amount":"-32000","label":"emi","expected":"Reject"},
+ {"id":"VAL-5","pay":"Net pay | 43400","value":"43400","txn":"Rent payment","amount":"-1800","label":"other","expected":"Approve"}
+]
