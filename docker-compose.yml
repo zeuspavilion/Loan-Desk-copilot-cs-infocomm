@@ -8,7 +8,9 @@ services:
     environment:
       SEED_DEMO: ${SEED_DEMO:-1}
       LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_RESPONSE_FORMAT: ${LLM_RESPONSE_FORMAT:-json_object}
       LLM_MODEL: ${LLM_MODEL:-}
       LLM_API_KEY: ${LLM_API_KEY:-}
 volumes:
   reviews:
+

@@ -48,7 +48,7 @@ def create(s,key,terms,uploads):
     if s.get(Case,key): raise HTTPException(409,"Application already exists")
     docs={role:ingest(s,key,role,raw,ext) for role,(raw,ext) in uploads.items()}
     result=assess(key,docs,terms)
-    state=dict(id=key,revision=1,terms=terms.model_dump(mode="json"),docs=docs,result=result,decision=None)
+    state=dict(id=key,revision=1,source_audit=1,terms=terms.model_dump(mode="json"),docs=docs,result=result,decision=None)
     s.add(Case(id=key,revision=1,state=state));event(s,key,state,"Created","Original documents ingested","intake")
     try:s.commit()
     except IntegrityError: s.rollback();raise HTTPException(409,"Application already exists")
@@ -56,6 +56,21 @@ def create(s,key,terms,uploads):
 @asynccontextmanager
 async def startup(app):
     Base.metadata.create_all(db)
+    # Reopen only existing assessments affected by the new source checks.
+    with Session(db) as s:
+        for record in s.scalars(select(Case)):
+            state=record.state.copy()
+            if state.get("source_audit")==1: continue
+            revised=assess(state["id"],state["docs"],Terms(**state["terms"]))
+            state["source_audit"]=1
+            if revised!=state["result"]:
+                state["result"]=revised
+                state["decision"]=None
+                state["revision"]+=1
+                record.revision=state["revision"]
+                event(s,state["id"],state,"Reassessed","Source validation rules updated","system")
+            record.state=state
+        s.commit()
     if os.getenv("SEED_DEMO","1")=="1":
         with Session(db) as s:
             for folder in sorted((ROOT/"data/synthetic_documents").glob("LD-*")):

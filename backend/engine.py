@@ -17,6 +17,42 @@ def factor(terms):
         rate=terms.rate/1200
         return rate/(1-(1+rate)**(-terms.months)) if rate else D(1)/terms.months
 
+def source_flags(doc,role):
+    """Recheck provenance, including extractions persisted by older parsers."""
+    from .documents import FIELDS, label_for
+    issues=[]
+    lines={(page_no,line_no):text for page_no,page in enumerate(doc.get("pages",[]),1)
+           for line_no,text in enumerate((s.strip() for s in page.splitlines() if s.strip()),1)}
+    covered=set()
+    def quote_of(item):
+        ev=item.get("evidence",{})
+        loc=(ev.get("page"),ev.get("line"))
+        quote=lines.get(loc)
+        if not quote or quote!=ev.get("quote") or (doc.get("id") and ev.get("doc")!=doc["id"]):
+            issues.append("Source citation cannot be verified")
+        covered.add(loc)
+        return quote or "",ev.get("verification")
+    allowed={"identity","period","income"} if role=="slip" else {"identity","period","opening","closing"}
+    for key,item in doc.get("fields",{}).items():
+        quote,status=quote_of(item)
+        if key not in allowed: issues.append("Unexpected field for document type")
+        if status=="source matched":
+            parts=[p.strip() for p in re.split(r"\s*[|:]\s*",quote)]
+            if len(parts)!=2 or FIELDS.get(parts[0].lower())!=key or parts[1]!=item["value"]:
+                issues.append("Extracted field differs from source")
+    for row in doc.get("rows",[]):
+        quote,status=quote_of(row)
+        parts=[p.strip() for p in re.split(r"\s*[|:]\s*",quote)]
+        if len(parts)!=3 or not parts[0].isdecimal() or int(parts[0])!=row["day"] or parts[1:]!=[row["description"],row["amount"]]:
+            issues.append("Transaction differs from source")
+        if status=="source matched" and label_for(row["description"])!=row["label"]:
+            issues.append("Unverified transaction classification")
+    if role=="statement":
+        for loc,line in lines.items():
+            if loc not in covered and [p.strip() for p in line.split("|")]!=["Day","Narration","Signed INR"]:
+                issues.append("Unaccounted statement line")
+    return issues
+
 def assess(identity,docs,terms,policy=POLICY):
     slip,bank=(docs.get(k,{}) for k in ("slip","statement"))
     def get(doc,key): return doc.get("fields",{}).get(key,{}).get("value")
@@ -24,9 +60,14 @@ def assess(identity,docs,terms,policy=POLICY):
         value=get(doc,key)
         return D(value) if value is not None else None
     flags=[msg for doc in docs.values() for msg in doc["issues"]]
+    flags.extend(msg for role,doc in docs.items() for msg in source_flags(doc,role))
     def flag(condition,message):
         if condition: flags.append(message)
     flag(any(get(doc,"identity")!=identity for doc in (slip,bank)),"Missing document or inconsistent applicant identifier")
+    trusted={"source matched","officer corrected"}
+    for doc in (slip,bank):
+        for entry in doc.get("fields",{}).values():
+            flag(entry.get("evidence",{}).get("verification") not in trusted,"Unverified extracted field")
     period=get(bank,"period") or ""
     valid_period=re.fullmatch(r"20\d\d-(0[1-9]|1[012])",period)
     flag(not valid_period or period!=get(slip,"period"),"Missing or inconsistent statement period")
@@ -41,7 +82,7 @@ def assess(identity,docs,terms,policy=POLICY):
         key=(day,desc.casefold(),value)
         flag(key in seen,"Duplicate transaction");seen.add(key)
         flag(not 1<=day<=days,"Invalid transaction date")
-        flag(label=="unknown" or "proposal" in row["evidence"]["verification"],"Unverified transaction classification")
+        flag(label=="unknown" or row.get("evidence",{}).get("verification") not in trusted,"Unverified transaction classification")
         flag((label=="salary" and value<=0) or (label=="emi" and value>=0) or (label=="bounce" and value!=0),"Unexpected transaction sign")
         flag(value>=D(str(policy["large_credit"])) and label!="salary","Unexplained large deposit")
         if label=="salary": salaries.append(value)
