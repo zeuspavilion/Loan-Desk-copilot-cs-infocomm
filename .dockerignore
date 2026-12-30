@@ -1,0 +1,7 @@
+.git
+frontend/node_modules
+runtime
+.env
+*.mp4
+**/__pycache__
+.venv

@@ -38,7 +38,19 @@ def read_pages(raw, ext):
                         methods.add("OCR")
                     except RuntimeError:
                         text="";methods.add("OCR unavailable")
-                else: methods.add("PDF text")
+                else:
+                    methods.add("PDF text")
+                    # A ruled three-column ledger may extract as separate cells.
+                    if "Signed INR" in text and "Day | Narration" not in text:
+                        tables=page.find_tables().tables
+                        for table in tables:
+                            cells=table.extract()
+                            if not cells or cells[0]!=["Day","Narration","Signed INR"]: continue
+                            rect=pymupdf.Rect(table.bbox)
+                            above=page.get_text(clip=pymupdf.Rect(0,0,page.rect.width,rect.y0),sort=True)
+                            below=page.get_text(clip=pymupdf.Rect(0,rect.y1,page.rect.width,page.rect.height),sort=True)
+                            text=above+"\n"+"\n".join(" | ".join(str(v or "") for v in row) for row in cells)+"\n"+below
+                            methods.add("ruled table");break
                 pages.append(text)
     except (RuntimeError,pymupdf.FileDataError) as exc: raise ValueError("Unreadable PDF.") from exc
     if sum(map(len,pages))>90000: raise ValueError("Document text exceeds limit.")
@@ -84,6 +96,7 @@ def extract(raw,ext,role,docid):
         if len(lines)>250: raise ValueError("Too many lines on one page.")
         predictions,mode=interpret(lines) if lines else ([],"offline")
         modes.append(mode)
+        if not lines: issues.append("No readable text on page "+str(page_index))
         hints={}
         for item in predictions:
             if item.line<=len(lines) and item.quote==lines[item.line-1] and item.value and item.value in item.quote:
@@ -100,6 +113,8 @@ def extract(raw,ext,role,docid):
                 ev["verification"]="literal matched; semantic mapping needs review"
                 issues.append("Review model field mapping on page %d line %d"%(page_index,pos))
             if name:
+                if name=="identity" and parts[0].lower() in ("payslip","statement") and parts[0].lower()!=("payslip" if role=="slip" else "statement"):
+                    issues.append("Document uploaded in incorrect role")
                 if name in fields: issues.append("Repeated "+name)
                 if name in ("income","opening","closing") and not re.fullmatch(AMOUNT,value):
                     issues.append("Invalid "+name);continue

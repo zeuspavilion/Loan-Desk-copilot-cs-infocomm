@@ -1,0 +1,14 @@
+services:
+  desk:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - reviews:/state
+    environment:
+      SEED_DEMO: ${SEED_DEMO:-1}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+volumes:
+  reviews:
