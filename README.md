@@ -2,7 +2,7 @@
 
 An AI copilot for NBFC credit officers reviewing personal-loan applications. It ingests synthetic salary slips and bank statements (text, PDF, ruled tables, or scans), extracts facts with provenance, runs all financial math and policy checks in deterministic Python code, and drafts an `Approve` / `Reject` / `Refer` note so a human makes the final decision.
 
-[Demo Video](Demo.mp4) · [Architecture](ARCHITECTURE.md) · [Evaluation](EVALUATION.md) · [AI Usage](AI_USAGE.md)
+[**Live Demo**](https://ldc-1mgs.onrender.com/) · [Demo Video](Demo.mp4) · [Architecture](ARCHITECTURE.md) · [Evaluation](EVALUATION.md) · [AI Usage](AI_USAGE.md)
 
 ## Quick Start
 
