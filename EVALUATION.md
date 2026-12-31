@@ -80,7 +80,7 @@ All earlier evaluation tables above are preserved unchanged. The following incre
 ### Final submission verification
 
 - **Frontend build:** `npm run build` (`tsc --noEmit && vite build`) passed cleanly.
-- **Held-out benchmark with Tesseract OCR (`TESSDATA_PREFIX=C:\Users\Ronit\Documents\Codex\2026-12-30\i\work`, `python -m evaluation.run`):**
+- **Held-out benchmark with Tesseract OCR (`TESSDATA_PREFIX=<tessdata-dir>`, `python -m evaluation.run`):**
   - `QA-201` Approve (`PDF text`), `QA-202` Refer (`PDF text`), `QA-203` Refer (`PDF text`), **`QA-204` Approve (`OCR`)**.
   - Scores: **outcome 4/4, income 4/4, classification 13/13, quote 45/45, calculation 1/1**, legacy classification 4/13.
   - Timing: median `380.8 ms`, max `1,764.18 ms`.
