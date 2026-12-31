@@ -1,3 +1,12 @@
+---
+title: Ledgerline Loan Desk Copilot
+emoji: "📄"
+colorFrom: green
+colorTo: gray
+sdk: docker
+app_port: 8000
+---
+
 # Ledgerline | Loan Desk Copilot
 
 A credit officer reviewing a personal loan needs an answer to two questions: can the applicant afford the instalment, and can the documents support that conclusion? Ledgerline ingests synthetic payslips and statements, computes the financial metrics, cites the evidence behind each policy check, and prepares a draft for the officer.
