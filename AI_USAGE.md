@@ -1,5 +1,22 @@
-# AI use
+# AI Usage
 
-OpenAI Codex authored and revised the implementation, fixtures, evaluation harness, documentation and browser demo automation with the candidate's brief. Windows text-to-speech narrates screenshots captured during an actual browser test. The original prototype and its Git history are preserved.
+This project was organized, integrated, and verified by the candidate using the following tools across each stage of development:
 
-Runtime offline mode uses a small curated narration vocabulary, deterministic parsing and a grounded note template. Optional live mode requests structured interpretations from a configured model. Provider-error and proposal-verification tests use explicit test doubles. The original OCR benchmark used offline extraction. The final technical audit also ran real Qwen2.5 1.5B inference through Ollama on synthetic inputs. Frozen expectations, first-run misses and final paired per-case outputs are in evaluation/ and data/ground_truth/. No hosted API or paid credits were used.
+## Frontend Design & Build
+- **Figma:** Website layout, component structure, and design framework.
+- **Website Designs (GitHub) & Unslop (GitHub):** Reference patterns and UI polish guidelines to keep the interface clean and intentional.
+- **Claude:** Prompt design and iteration for the frontend workflow and copy.
+- **GLM 3.5:** Synthesizing design references, prompts, and frontend requirements into the updated React/TypeScript UI.
+- **Antigravity:** Automated frontend design setup, build verification (`tsc` + `vite build`), and integration with the existing backend.
+
+## Backend Planning & Implementation
+- **ChatGPT:** Backend architecture planning, policy-rule breakdown, and edge-case reasoning.
+- **OpenAI Codex:** Authoring and revising the FastAPI backend, extraction pipeline, financial/policy engine, synthetic fixtures, evaluation harness, and initial tests/documentation.
+
+## Final Cleanup, Packaging & Deployment
+- **Antigravity:** Incremental backend hardening (format flexibility, strict closing-balance reconciliation, explicit rule-ID binding, unregistered-rule guard), OCR verification (`QA-204`), repository cleanup, secret/env checks, documentation streamlining, Docker/HF Spaces preparation, and GitHub pushes.
+
+## Runtime AI vs Deterministic Code
+- **Offline default:** Uses deterministic parsing, a curated narration vocabulary, exact Python `Decimal` math, and grounded note templates (no external API calls or paid credits).
+- **Optional live mode:** Sends only ambiguous lines and unfamiliar narrations to an OpenAI-compatible endpoint (benchmarked locally with Qwen2.5 1.5B via Ollama; all outputs are schema-checked, quote-verified, and gated by human review).
+- **Evidence & history:** Saved benchmark outputs and frozen expectations live in `evaluation/` and `data/ground_truth/`. Provider-error and injection tests use explicit test doubles.
