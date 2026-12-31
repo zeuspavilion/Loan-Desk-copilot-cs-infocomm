@@ -1,6 +1,6 @@
 # AI Usage
 
-This project was organized, integrated, and verified by the candidate using the following tools across each stage of development:
+This project was organized, integrated, and verified by Ronit Choudhary using the following tools across each stage of development:
 
 ## Frontend Design & Build
 - **Figma:** Website layout, component structure, and design framework.
