@@ -35,7 +35,7 @@ sequenceDiagram
     alt Revision still current
         DB-->>UI: New revision and reopened review
     else Concurrent update
-        API-->>UI: 409; reload latest case before retry
+        API-->>UI: 409 (reload latest case before retry)
     end
 ```
 
