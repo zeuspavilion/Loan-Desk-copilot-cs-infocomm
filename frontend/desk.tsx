@@ -547,6 +547,7 @@ function Desk() {
             <a href="/docs" target="_blank" rel="noreferrer">
               API Docs
             </a>
+            <span className="nav-author">By Ronit</span>
           </div>
 
           <button type="button" className="nav-cta" onClick={startNewIntake}>
@@ -1132,7 +1133,7 @@ function Desk() {
                 API Docs
               </a>
             </div>
-            <p className="footer-copy">© 2026 Ledgerline. Synthetic underwriting demo · Local FastAPI + React.</p>
+            <p className="footer-copy">© 2026 Ledgerline · Built by Ronit Choudhary · Synthetic underwriting demo.</p>
           </div>
         </div>
       </footer>

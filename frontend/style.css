@@ -1872,3 +1872,12 @@ summary em {
     text-align: left;
   }
 }
+
+/* Subtle author tag in navbar */
+.nav-author {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  opacity: 0.72;
+  white-space: nowrap;
+}
