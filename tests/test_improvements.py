@@ -103,15 +103,13 @@ def test_format_variant_fixtures():
 
 def test_rule_evaluation_is_not_positional():
     docs = parse_case("LD-101")
-    compat = deepcopy(POLICY)
-    compat["require_closing_balance"] = False
-    reordered = deepcopy(compat)
+    reordered = deepcopy(POLICY)
     # Reverse key order and inject an unregistered rule ID
     items = list(reversed(list(reordered["rules"].items())))
     items.insert(0, ("A00", {"description": "Future policy rule", "maximum": 10}))
     reordered["rules"] = dict(items)
 
-    base = assess("LD-101", docs, T, compat)
+    base = assess("LD-101", docs, T, POLICY)
     alt = assess("LD-101", docs, T, reordered)
 
     base_by_id = {r["id"]: r for r in base["rules"]}

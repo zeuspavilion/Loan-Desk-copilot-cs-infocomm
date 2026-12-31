@@ -6,12 +6,10 @@ from sqlalchemy import create_engine
 from pydantic import ValidationError
 from backend import main as api
 from backend.documents import extract,read_pages,interpret
-from backend.engine import POLICY,assess,Terms
+from backend.engine import assess,Terms
 
 ROOT=Path(__file__).resolve().parents[1]
 T=Terms(amount=200000,rate=12,months=24)
-# Explicit compatibility policy for legacy LD-* fixtures that omit a reported closing balance.
-COMPAT_POLICY={**POLICY,"require_closing_balance":False}
 def uploads(key):
     return {p.stem:p for p in (ROOT/"data/synthetic_documents"/key).iterdir()}
 def parse(key):
@@ -25,16 +23,16 @@ def client(tmp_path,monkeypatch):
 @pytest.mark.parametrize("row",list(csv.DictReader((ROOT/"tests/expected.csv").open())))
 def test_baseline(row):
     key=row["Case ID"]
-    assert assess(key,parse(key),T,COMPAT_POLICY)["outcome"]==row["Expected"]
+    assert assess(key,parse(key),T)["outcome"]==row["Expected"]
 
 def test_boundaries():
     key="LD-101";docs=parse(key)
-    r=assess(key,docs,Terms(amount=26000,rate=0,months=1),COMPAT_POLICY)
+    r=assess(key,docs,Terms(amount=26000,rate=0,months=1))
     assert r["metrics"]["foir"]==0.5 and r["outcome"]=="Approve"
     assert r["metrics"]["principal_ceiling"]==26000
     assert r["metrics"]["average_balance"]==63680
-    assert round(assess(key,docs,T,COMPAT_POLICY)["metrics"]["emi"],2)==9414.69
-    assert assess(key,docs,Terms(amount=26000.01,rate=0,months=1),COMPAT_POLICY)["outcome"]=="Reject"
+    assert round(assess(key,docs,T)["metrics"]["emi"],2)==9414.69
+    assert assess(key,docs,Terms(amount=26000.01,rate=0,months=1))["outcome"]=="Reject"
     with pytest.raises(ValidationError):Terms(amount=1,rate=12,months=0)
 
 @pytest.mark.parametrize("raw,ext",[(b"x",".pdf"),(b"%PDF-bad",".pdf"),(b"",".txt"),(b"x"*2000001,".txt"),(b"x",".exe")],ids=["wrong-magic","corrupt-pdf","empty","oversize","extension"])
@@ -55,8 +53,7 @@ def test_contradiction_and_unknowns():
     docs=parse("LD-101");docs["slip"]["fields"]["identity"]["value"]="OTHER"
     assert assess("LD-101",docs,T)["outcome"]=="Refer"
 
-def test_review_lifecycle(client,monkeypatch):
-    monkeypatch.setattr(api,"assess",lambda i,d,t:assess(i,d,t,COMPAT_POLICY))
+def test_review_lifecycle(client):
     key="LD-110";url="/api/cases/"+key
     files={role:(p.name,p.read_bytes(),"text/plain") for role,p in uploads(key).items()}
     data=dict(key=key,amount="200000",rate="12",months="24")
@@ -108,8 +105,7 @@ def test_ruled_pdf():
     assert d["rows"][0]["label"]=="salary" and "ruled table" in d["method"]
 def test_body_limit(client):
     assert client.post("/api/cases",content=b"x"*4100001).status_code==413
-def test_add_missing_document(client,monkeypatch):
-    monkeypatch.setattr(api,"assess",lambda i,d,t:assess(i,d,t,COMPAT_POLICY))
+def test_add_missing_document(client):
     key="LD-108";statement=uploads(key)["statement"]
     data=dict(key=key,amount=200000,rate=12,months=24)
     st=client.post("/api/cases",data=data,files={"statement":("ledger.txt",statement.read_bytes())}).json()

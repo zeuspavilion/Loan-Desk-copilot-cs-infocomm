@@ -6,3 +6,4 @@ Day | Narration | Signed INR
 3 | Card purchase | -9200
 3 | Loan instalment | -6000
 16 | Travel reimbursement | 8500
+Closing balance | 69300

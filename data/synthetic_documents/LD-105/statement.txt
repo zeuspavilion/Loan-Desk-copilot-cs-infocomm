@@ -7,3 +7,4 @@ Day | Narration | Signed INR
 3 | Loan instalment | -3500
 12 | Mandate returned | 0
 13 | Mandate returned | 0
+Closing balance | 59300
