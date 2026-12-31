@@ -1,6 +1,6 @@
 # Architecture
 
-One application process serves both the browser client and the API. This makes a reproducible single-laptop review possible while giving every UI control the same calculation and persistence boundary.
+Single-process app serving both the React UI and FastAPI backend, so every UI action shares the same calculation and storage boundary.
 
 ```mermaid
 flowchart LR
@@ -18,9 +18,13 @@ flowchart LR
     DB --> Client
 ```
 
-## Storage and review lifecycle
+## Storage & Review Lifecycle
 
-Original stores bytes keyed by a generated ID and scoped to a case. Case holds the latest review JSON, including terms, fields, page text, evidence, financial metrics and officer disposition. Event records the timestamp, reviewer, reason, policy, rule snapshot and revision. Source replacement preserves the previous original. Corrections record before and after values with a source location. Simulator requests read the same state without writing.
+- **`Original`:** stores raw uploaded bytes keyed by generated ID and scoped to a case. Replacing a document keeps the previous original.
+- **`Case`:** holds the latest review JSON (terms, extracted fields, page text, evidence, metrics, reconciliation, and officer disposition).
+- **`Event`:** append-only audit log recording timestamp, reviewer, reason, policy version, rule snapshot, and revision.
+- **Corrections:** record before/after values with exact source page and line, then reassess.
+- **Simulator:** reads the same case state without writing to SQLite.
 
 ```mermaid
 sequenceDiagram
@@ -39,16 +43,19 @@ sequenceDiagram
     end
 ```
 
-## Failure behavior
+## Limits & Failure Handling
 
-Uploads are bounded to 2 MB per source, 4.1 MB per HTTP body, eight PDF pages, 90,000 extracted characters and 250 nonempty lines per page. Pixel area is bounded before OCR. Extensions, PDF signatures, encryption and UTF-8 decoding are checked. Size and format failures return structured errors. The client uses a 5-second connection timeout, a 60-second read timeout and one connection retry. OCR and analysis run synchronously, with a Docker concurrency limit. Structured log events exclude source documents and credentials. This is a local single-user service; the audit database is editable by its filesystem owner.
+- **Upload bounds:** max 2 MB per file, 4.1 MB HTTP body, 8 PDF pages, 90,000 characters, 250 non-empty lines per page; pixel area capped before OCR.
+- **Validation:** checks file extensions, PDF magic bytes, encryption, and UTF-8 decoding; rejects invalid files with structured errors (`422`/`413`).
+- **LLM timeouts:** 5s connect, 60s read, 1 retry. Provider failures fall back safely to deterministic facts and trigger `Refer` for unresolved items.
+- **Logs:** structured events exclude document contents and credentials.
+- **Evidence scope:** coordinates map to non-blank lines in extracted page text (source match proves textual provenance, not forgery-free authenticity).
+- **Security scope:** single-user local demo without authentication; SQLite file is writable by its host user.
 
-Evidence coordinates refer to nonblank lines in extracted page text. Ruled table cells are joined in reading order. OCR text is evidence of the transcription, and the original page is the visual reference. A source match establishes textual provenance; it cannot establish document authenticity.
+## AI Safety Boundary
 
-## Audited inference boundary
-
-Known fields and ledger aliases bypass inference. Ambiguous scalar lines use structured field proposals; the backend checks the full source quote, line index, role and complete literal boundaries. For an unresolved payslip, an optional second pass selects a printed numeric span by index. The backend owns the span characters and citation. Explicit gross-pay and decision-instruction text is excluded from income candidates. This filter supplements the mandatory officer-verification gate.
-
-Unfamiliar parsed transaction narrations are sent in a separate batch. The model can suggest one label for an indexed input. It cannot supply an amount, change a transaction date, suppress a ledger row, or write a rule outcome through that interface. Missing and duplicate label selections abstain. Provider failures leave the deterministic facts intact; unresolved data leads to referral.
-
-Before evaluation, the engine checks the original extracted page location, source line and document identifier, verifies deterministic values and transaction amounts against that line, and accounts for every non-header statement line. Only source-matched and officer-verified facts enter financial decisions. Each application created by an older parser receives one startup reassessment; a changed finding reopens the review and appends an event. OCR transcription and the completeness of the supplied file remain external trust boundaries.
+- **Deterministic first:** known fields, aliases, and ruled tables bypass the LLM completely.
+- **Strict schema & grounding:** ambiguous lines only accept Pydantic-validated proposals matching the full source quote, line index, document role, and literal token boundary.
+- **Income protection:** explicit gross-pay, taxable, CTC, and instruction-like text are excluded from income candidates.
+- **Row labeling:** unfamiliar narrations are classified in a separate batch; the model cannot alter amounts, dates, or drop rows. Missing/duplicate selections abstain.
+- **Unverified = Refer:** only `source matched` and `officer corrected` values enter financial math. Missing/mismatched closing balances (strict default) and unregistered policy rule IDs also force `Refer`.
