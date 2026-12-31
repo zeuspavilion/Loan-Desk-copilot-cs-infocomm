@@ -1,12 +1,3 @@
----
-title: Ledgerline Loan Desk Copilot
-emoji: "📄"
-colorFrom: green
-colorTo: gray
-sdk: docker
-app_port: 8000
----
-
 # Ledgerline | Loan Desk Copilot
 
 An AI copilot for NBFC credit officers reviewing personal-loan applications. It ingests synthetic salary slips and bank statements (text, PDF, ruled tables, or scans), extracts facts with provenance, runs all financial math and policy checks in deterministic Python code, and drafts an `Approve` / `Reject` / `Refer` note so a human makes the final decision.
