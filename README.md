@@ -76,3 +76,7 @@ See [EVALUATION.md](EVALUATION.md) for full denominators, timings, and failure a
 - Synthetic English-only documents; no Hindi/Marathi OCR or multi-bank forgery detection yet.
 - No large-model vs small-model benchmark yet (only Qwen2.5 1.5B vs offline).
 - Single-user demo without authentication or RBAC (add auth, retention policies, and multi-month statements before production).
+
+---
+
+Made by **Ronit Choudhary**.
