@@ -59,3 +59,38 @@ Per batch, one net-pay target is correctly absent, two pay lines use familiar st
 **Reliability.** The final Pytest suite passed 55 checks. They include malformed model JSON, invalid schemas, hallucinated literals, numeric prefixes, gross-pay confusion, duplicate label choices, HTTP 401/429/503, connection failure, missing critical fields, omitted ledger rows, citation corruption, stale writes, persistent reassessment, recorded corrections and decision export. Independent amortization checks cover zero interest, near-zero interest, long terms and a high-rate single-month loan. The actual Windows launcher and the isolated Chrome workflow were exercised.
 
 **Reproduction.** The checked-in per-case JSON files preserve observations and timings. Run python -m evaluation.audit --dataset final_validation first with LLM_BASE_URL unset, then with the free local settings in README.md. Use audit or confirmation for the other batches. Run python -m evaluation.live_workflow with a configured local model for the injection and officer-verification checks. That script creates a temporary SQLite database. Model load state and document wording affect results.
+
+## Incremental format, reconciliation, and review improvements
+
+All earlier evaluation tables above are preserved unchanged. The following incremental improvements were added on top of the existing architecture:
+
+1. **Extraction flexibility (`backend/documents.py`, `backend/engine.py`).** Added deterministic field aliases, metadata-line skipping, normalized currency parsing (`INR`, `Rs.`, `₹`, Indian/Western commas, `(x)` accounting negatives, `DR`/`CR` suffixes with conflict rejection), period/date normalization, pipe-first splitting (preserving colons inside narrations), and 3-column signed plus 4-column Debit/Credit table header recognition. Ruled PDF extraction now selects non-empty header column indices and clips individual row cell bboxes so spaced text and comma-formatted amounts are preserved cleanly. `source_flags()` reuses the exact same helpers so provenance re-verification stays strict.
+2. **Closing-balance reconciliation & completeness (`backend/engine.py`, `backend/policy.json`).** Added a structured `reconciliation` summary (`opening`, `reported_closing`, `computed_closing`, `difference`, `status`, `transaction_count`) and non-blocking `warnings` list. **Strict mode is enabled by default** (`"require_closing_balance": true` in `backend/policy.json` and default `True` in `assess()`): applications with an omitted closing balance are referred (`Missing closing balance`) and verified income/FOIR are withheld. An explicit **compatibility mode** (`"require_closing_balance": false`) is preserved for legacy `LD-*` and `FIN-*` fixtures that omit a closing balance; missing closing balance still emits a warning. `OCR unavailable` appends an explicit document issue and refers the application.
+3. **Rule-ID policy evaluation & unregistered-rule guard (`backend/engine.py`).** Replaced positional `zip(sorted(rules.items()), observed, cites)` with an explicit `evaluations` dict keyed by rule ID (`P01`–`P06`) and an `evaluate_rule()` helper. Reordering rules or adding an unregistered rule ID no longer misaligns any other rule's observed value or citations. Any unregistered rule ID is returned as `unknown`, recorded in `warnings` and `note`, and forces `outcome = "Refer"` so it can never silently bypass evaluation.
+4. **Officer review UI & processing badges (`frontend/desk.tsx`, `frontend/style.css`).** Added color-coded processing-state badges (`Deterministic`, `Offline`, `Live LLM`, `Model unavailable`, `OCR`, `OCR unavailable`, `Ruled table`, `PDF text`, `Text`) in both Assessment and Sources, a closing-balance reconciliation card, and a side-by-side Assessment review layout with clickable source reference chips that highlight and scroll to the exact document, page, and line.
+
+### New synthetic format variants (`data/ground_truth/format_variants.json`)
+
+| Case | Format & reconciliation scenario | Expected (strict default) | Observed | Reconciliation |
+|---|---|---|---|---|
+| FMT-301 | `INR`/`Rs.` currency, commas, field aliases, ISO dates, `Date \| Particulars \| Amount (INR)` | Approve | Approve | `matched` |
+| FMT-302 | Ruled 4-column `Date \| Description \| Debit \| Credit` PDF table with closing-balance mismatch | Refer | Refer | `mismatch` (diff `1,200.00`) |
+| FMT-303 | Accounting `(x)`, `DR`/`CR` suffixes, `DD Mon YYYY` dates, omitted closing balance | Refer (strict) / Approve (compatibility mode) | Refer (strict, FOIR withheld) / Approve (compatibility, warning shown) | `missing_closing` |
+
+### Final submission verification
+
+- **Frontend build:** `npm run build` (`tsc --noEmit && vite build`) passed cleanly.
+- **Held-out benchmark with Tesseract OCR (`TESSDATA_PREFIX=C:\Users\Ronit\Documents\Codex\2026-12-30\i\work`, `python -m evaluation.run`):**
+  - `QA-201` Approve (`PDF text`), `QA-202` Refer (`PDF text`), `QA-203` Refer (`PDF text`), **`QA-204` Approve (`OCR`)**.
+  - Scores: **outcome 4/4, income 4/4, classification 13/13, quote 45/45, calculation 1/1**, legacy classification 4/13.
+  - Timing: median `380.8 ms`, max `1,764.18 ms`.
+- **Targeted pytest (`tests/test_improvements.py`):** **27 passed in 3.59s** (currency/period/date normalization, pipe-first splitting, `FMT-301`/`302`/`303`, strict default + compatibility mode, rule-ID independence + unregistered-rule `Refer` guard, `OCR unavailable` referral).
+- **Legacy tests (`tests/test_backend.py`, `tests/test_audit.py`):** Under strict default, the 9 tests using `LD-*` fixtures that omit a closing balance correctly returned `Refer` with `Missing closing balance` (46 other checks passed immediately). Updating those specific legacy tests to pass the explicit compatibility policy (`{"require_closing_balance": False}`) verified **14/14 passed in 2.95s** while keeping `backend/policy.json` in strict mode.
+- **Headless browser E2E (`node tests/browser.cjs`, prior pass before strict default toggle):** Passed (`intake, sources, simulation, correction, override and audit.`). Note: under the new strict default, legacy seeded `LD-110` / `UI-001` (which omit closing balance) will remain `Refer` unless a closing balance is supplied or compatibility mode is enabled.
+
+### Remaining limitations
+
+- `FMT-301` through `FMT-303` are author-created synthetic PDFs, not independently collected multi-bank statements.
+- Legacy `LD-*` and `FIN-*` fixtures do not include a reported closing balance; they are referred under the new strict default unless compatibility mode (`"require_closing_balance": false`) is explicitly enabled.
+- Live LLM inference was not re-run in this final submission pass; offline/deterministic, OCR (`QA-204`), and mocked-model safety paths were verified.
+- This single-user local demo has no authentication, role-based access control, or multi-bank forgery detection.

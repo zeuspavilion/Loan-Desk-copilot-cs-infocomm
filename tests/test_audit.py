@@ -88,6 +88,7 @@ def test_provider_status_does_not_fill_missing_income(monkeypatch,status):
 def test_policy_limits():
     docs=parse("LD-101")
     policy=deepcopy(POLICY)
+    policy["require_closing_balance"]=False
     base=assess("LD-101",docs,T,policy)
     policy["rules"]["P06"]["minimum"]=base["metrics"]["average_balance"]
     policy["rules"]["P03"]["minimum"]=base["metrics"]["verified_income"]

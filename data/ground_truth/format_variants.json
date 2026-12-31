@@ -1,0 +1,40 @@
+{
+  "split": "format-variants",
+  "note": "Synthetic PDF layout, currency, alias, and table-header variants added after the initial evaluation.",
+  "cases": {
+    "FMT-301": {
+      "description": "INR/Rs. symbols, commas, aliases, full ISO dates, alternative 3-col header, reconciled closing balance",
+      "outcome": "Approve",
+      "reconciliation": "matched",
+      "income": "64000.00",
+      "labels": [
+        "salary",
+        "emi",
+        "other"
+      ]
+    },
+    "FMT-302": {
+      "description": "Ruled 4-column Debit/Credit PDF table with comma-formatted amounts and closing-balance mismatch",
+      "outcome": "Refer",
+      "reconciliation": "mismatch",
+      "income": "55000.00",
+      "labels": [
+        "salary",
+        "emi",
+        "other"
+      ]
+    },
+    "FMT-303": {
+      "description": "Accounting parentheses, DR/CR suffixes, DD Mon YYYY dates, and omitted closing balance",
+      "outcome": "Refer",
+      "compat_outcome": "Approve",
+      "reconciliation": "missing_closing",
+      "income": "48500",
+      "labels": [
+        "salary",
+        "emi",
+        "other"
+      ]
+    }
+  }
+}

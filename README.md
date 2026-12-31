@@ -30,11 +30,24 @@ The engine calculates EMI using the reducing-balance annuity formula and a separ
 
 ## Document scope and AI configuration
 
-See the sample files for the supported layout. Inputs represent a complete **single calendar month** with INR signed amounts, day, narration and opening balance. A reported closing balance enables an arithmetic cross-check. English text and legible scan quality matter. The service matches IDs and periods, checks salary count and amount, repeated rows, unusual positive credits and reported versus computed closing balance. An unexplained deposit flag may also identify a legitimate transaction.
+See the sample files for the supported layout. Inputs represent a complete **single calendar month** with INR amounts, day/date, narration and opening balance. A reported closing balance enables an arithmetic cross-check (`Matched`, `Mismatch`, or `Closing balance missing` in the reconciliation card). English text and legible scan quality matter. The service supports common synthetic field aliases (`Applicant ID`, `Pay Period`, `Net Take-Home`, `Opening Bal`, `Beginning Balance`, `Closing Bal`, `Ending Balance`, `Balance B/F`), INR currency formats (`INR 64,000.00`, `Rs. 4,500`, `₹1,20,000.50`, `(4,000.00)`, `DR`/`CR` suffixes), normalized dates/periods (`November 2026`, `2026/11`, `2026-11-02`, `02/11/2026`, `02 Nov 2026`), and both 3-column signed and 4-column Debit/Credit transaction tables (including ruled PDF tables).
+
+Set `"require_closing_balance": false` in **backend/policy.json** only if you need **compatibility mode** for legacy `LD-*` and `FIN-*` fixtures that omit a reported closing balance. The default is **`true` (strict closing-balance verification)**: any statement missing a closing balance is referred (`Missing closing balance`) and verified income/FOIR are withheld until complete evidence is supplied. In compatibility mode, a missing closing balance still appears as a warning in the Assessment view.
+
+Any unregistered policy rule ID added to **backend/policy.json** cannot silently pass: it is reported as `unknown`, added to `warnings` and the decision note, and forces the draft outcome to `Refer`.
+
+For scanned PDFs on Windows (such as `QA-204`), point `TESSDATA_PREFIX` at the directory containing `eng.traineddata` before launching (verified locally with `C:\Users\Ronit\Documents\Codex\2026-12-30\i\work`):
+
+    $env:TESSDATA_PREFIX = 'C:\Users\Ronit\Documents\Codex\2026-12-30\i\work'
+    .\start.cmd
 
 The offline path uses deterministic label aliases. Optional live mode accepts an OpenAI-compatible chat-completions endpoint. Copy .env.example to .env for Compose, set LLM_BASE_URL including the API prefix, LLM_MODEL, and an optional LLM_API_KEY, then restart. For direct Python startup set these environment variables in the shell. Only configure an endpoint permitted to receive the synthetic documents. Inside Docker, localhost refers to the container. Use a reachable endpoint address. No remote key is needed for the demo.
 
-The backend sends per-page lines as untrusted input. A strict schema restricts model output, quote and line checks reject unsupported values, and proposed semantic mappings require officer review. The structured model can map scalar fields and suggest classifications on parsed rows. Unknown table shapes still require a replacement source. The final audit exercised Qwen2.5 1.5B through a real local Ollama endpoint.
+The backend sends per-page lines as untrusted input. A strict schema restricts model output, quote and line checks reject unsupported values, and proposed semantic mappings require officer review. The structured model can map scalar fields and suggest classifications on parsed rows. Both the Assessment and Sources views expose explicit processing-state badges (`Deterministic`, `Offline`, `Live LLM`, `Model unavailable`, `OCR`, `OCR unavailable`, `Ruled table`, `PDF text`, `Text`). Unknown table shapes still require a replacement source. The final audit exercised Qwen2.5 1.5B through a real local Ollama endpoint.
+
+The Assessment view pairs policy findings side-by-side with a sticky Document Evidence viewer. Clicking any source reference chip jumps directly to the matching document, page, and highlighted line.
+
+Three additional format-variant PDF cases are included in `data/synthetic_documents/FMT-301` through `FMT-303` (ground truth in `data/ground_truth/format_variants.json`) to demonstrate alias, currency, date, and ruled 4-column Debit/Credit table handling without altering the seeded `LD-*` portfolio.
 
 ## Reproduce the live AI path on Windows
 
